@@ -366,7 +366,7 @@ class DownloadedChapterMeta {
     final num = chapter.number;
     final t = chapter.title;
     if (t != null && t.isNotEmpty) return t;
-    if (num != null) return 'Chapter ${num % 1 == 0 ? num.toInt() : num}';
+    if (num != null) return 'Chapter ${num.toInt()}';
     return 'Chapter';
   }
 }
@@ -464,7 +464,7 @@ class ActiveMangaDownloadTask {
 
   String get chapterDisplay {
     final num = chapter.number;
-    if (num != null) return 'Ch. ${num % 1 == 0 ? num.toInt() : num}';
+    if (num != null) return 'Ch. ${num.toInt()}';
     return chapter.title ?? 'Chapter';
   }
 }
