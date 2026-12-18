@@ -163,7 +163,13 @@ class CargoKitPlugin implements Plugin<Project> {
                     ndkVersion = plugin.project.android.ndkVersion
                     sdkDirectory = plugin.project.android.sdkDirectory
                     minSdkVersion = plugin.project.android.defaultConfig.minSdkVersion.apiLevel as int
-                    compileSdkVersion = plugin.project.android.compileSdkVersion.substring(8) as int
+                    def compileSdkStr = plugin.project.android.compileSdkVersion.toString()
+                    def cleanStr = compileSdkStr.startsWith("android-") ? compileSdkStr.substring(8) : compileSdkStr
+                    def sdkMatcher = (cleanStr =~ /(\d+)/)
+                    if (!sdkMatcher.find()) {
+                        throw new GradleException("Cannot parse compileSdkVersion: ${compileSdkStr}")
+                    }
+                    compileSdkVersion = Integer.parseInt(sdkMatcher.group(1))
                     targetPlatforms = platforms
                     pluginFile = CargoKitPlugin.file
                 }

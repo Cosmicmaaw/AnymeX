@@ -43,7 +43,7 @@ apply(plugin = "org.jetbrains.kotlin.android")
 android {
     namespace = "com.flutter_rust_bridge.rhttp"
 
-    compileSdk = 36
+    compileSdkVersion("android-37")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
