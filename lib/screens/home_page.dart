@@ -48,7 +48,6 @@ class _HomePageState extends State<HomePage> {
 
       if (serviceHandler.isLoggedIn.value ||
           serviceHandler.animeList.isNotEmpty) {
-        final now = DateTime.now();
         for (final item in serviceHandler.animeList) {
           if (item.type?.toUpperCase() == 'MANGA' || item.id == null) continue;
           final watched = item.effectiveProgress;
@@ -67,7 +66,7 @@ class _HomePageState extends State<HomePage> {
               status == 'REPEATING' ||
               status == 'REWATCHING';
 
-          if (!isWatching || latestReleased <= watched) {
+          if (!isWatching || latestReleased <= 0 || latestReleased < watched) {
             continue;
           }
 
@@ -78,18 +77,6 @@ class _HomePageState extends State<HomePage> {
             itemEndDate: item.endDate,
             mediaStatus: item.mediaStatus,
           );
-
-          final mediaStatus = item.mediaStatus?.toUpperCase();
-          final isStillAiring = mediaStatus == 'RELEASING' ||
-              mediaStatus == 'AIRING' ||
-              item.nextAiringEpisode != null;
-
-          if (!isStillAiring) {
-            if (releaseDate == null ||
-                now.isAfter(releaseDate.add(const Duration(days: 7)))) {
-              continue;
-            }
-          }
 
           entries.add((media, watched, latestReleased, releaseDate));
         }
@@ -112,7 +99,7 @@ class _HomePageState extends State<HomePage> {
       final horizontalPadding = isDesktop ? 24.0 : 20.0;
 
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10.0),
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 10.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

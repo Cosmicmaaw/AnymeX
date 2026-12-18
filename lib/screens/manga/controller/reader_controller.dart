@@ -10,6 +10,7 @@ import 'package:anymex/controllers/service_handler/params.dart';
 import 'package:anymex/controllers/service_handler/service_handler.dart';
 import 'package:anymex/controllers/track/track_binding_controller.dart';
 import 'package:anymex/controllers/source/source_controller.dart';
+import 'package:anymex/controllers/extensions/extension_health_controller.dart';
 import 'package:anymex/controllers/sync/gist_sync_controller.dart';
 import 'package:anymex/controllers/sync/cloud/cloud_sync_controller.dart';
 import 'package:anymex/database/data_keys/keys.dart';
@@ -339,6 +340,14 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
           .getPageList(XEpisode(episodeNumber: '1', url: chapter.link!));
     }
     return [];
+  }
+
+  /// Pages loaded fine, so drop any warning badge for the active extension.
+  void _markActiveSourceHealthy() {
+    if (!Get.isRegistered<ExtensionHealthController>()) return;
+    final source = sourceController.activeMangaSource.value;
+    if (source == null) return;
+    Get.find<ExtensionHealthController>().markHealthy(source);
   }
 
   final RxSet<String> loadingChapterLinks = <String>{}.obs;
@@ -842,11 +851,11 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
       hasNextItem: hasNextChapter,
       canMarkComplete: true,
     );
-    final int currentOnlineProgress = int.tryParse(
-            auth.onlineService.currentMedia.value.episodeCount ??
-                currentItem?.episodeCount ??
-                '0') ??
-        0;
+    final int currentOnlineProgress = resolveTrackedServerProgress(
+      mediaId: media.id,
+      list: auth.mangaList,
+      currentMedia: auth.onlineService.currentMedia.value,
+    );
     if (newProgress > currentOnlineProgress ||
         (isPlanning && newProgress >= 1) ||
         (targetStatus == 'COMPLETED' && currentStatus != 'COMPLETED')) {
@@ -898,6 +907,7 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
       pageOverride: total,
       totalPagesOverride: total,
     );
+
   }
 
   void _maybePromptCompletionRating(int progress, bool hasNextChapter) {
@@ -1895,7 +1905,9 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
 
     final chapterNumber = chapter.number?.toInt();
     if (chapterNumber != null) {
-      final int newProgress = chapterNumber - 1;
+      // Tracked progress is the current chapter number itself — the
+      // same number shown as current progress / in the comment section.
+      final int newProgress = chapterNumber;
 
       final isExtension = media.serviceType == ServicesType.extensions;
       if (isExtension) {
@@ -1920,11 +1932,11 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
           currentStatus == 'PLANNING' || currentStatus == 'PLAN_TO_READ';
       final isRepeating = currentStatus == 'REPEATING';
       final targetStatus = isRepeating ? 'REPEATING' : 'CURRENT';
-      final int currentOnlineProgress = int.tryParse(
-              auth.onlineService.currentMedia.value.episodeCount ??
-                  currentItem?.episodeCount ??
-                  '0') ??
-          0;
+      final int currentOnlineProgress = resolveTrackedServerProgress(
+        mediaId: media.id,
+        list: auth.mangaList,
+        currentMedia: auth.onlineService.currentMedia.value,
+      );
 
       if (newProgress > currentOnlineProgress ||
           (isPlanning && newProgress >= 1)) {
@@ -2402,6 +2414,7 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
       if (data.isNotEmpty) {
         pageList.assignAll(data);
         loadingState.value = LoadingState.loaded;
+        _markActiveSourceHealthy();
 
         loadedChapters.clear();
         loadedChapterPages.clear();
