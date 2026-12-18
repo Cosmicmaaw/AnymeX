@@ -528,6 +528,7 @@ class NativePlayer extends base.BasePlayer {
     BoxFit? fit,
     double? width,
     double? height,
+    Color? fill,
   }) {
     final playerWidget = IgnorePointer(
       child: NativeVideoPlayer(
