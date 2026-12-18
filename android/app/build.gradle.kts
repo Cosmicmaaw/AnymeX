@@ -46,6 +46,7 @@ android {
 
     defaultConfig {
         applicationId = "com.ryan.anymex"
+        manifestPlaceholders["appName"] = "AnymeX"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -91,8 +92,15 @@ android {
 
     buildTypes {
         getByName("release") {
-            if (hasKeystore) {
-                signingConfig = signingConfigs.getByName("release")
+            // LOCAL DEV: keep the AnymeX Dev identity on release builds too, so
+            // the .dev app gets release performance and updates in place.
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["appName"] = "AnymeX Dev"
+            signingConfig = if (hasKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
             isShrinkResources = true
@@ -103,6 +111,11 @@ android {
         }
 
         getByName("debug") {
+            // LOCAL DEV ONLY (uncommitted): installs side-by-side with the stable
+            // com.ryan.anymex release instead of replacing it. Do not commit.
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["appName"] = "AnymeX Dev"
             signingConfig = if (hasKeystore) {
                 signingConfigs.getByName("release")
             } else {
