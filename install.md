@@ -101,6 +101,23 @@ adb shell dumpsys package com.ryan.anymex.devrel | grep -E "versionName|versionC
 adb shell dumpsys package com.ryan.anymex.dev | grep -E "versionName|versionCode"
 ```
 
+## Update session - step by step
+
+1. **Sync**
+   - `git status` - must be clean; commit or stash first.
+   - `git branch backup/main-$(date +%Y%m%d)`
+   - `git fetch origin`
+   - `git rebase origin/main`
+   - On conflict: combine both sides, `git add <files>`, `git rebase --continue`.
+   - `flutter analyze` - no new errors.
+2. **Debug app** (`com.ryan.anymex.dev`, live testing)
+   - `flutter run -d 10BE7J1FF5000UB` (builds + installs).
+   - Test with hot reload; press `q` when done.
+3. **Release app** (`com.ryan.anymex.devrel`, daily use)
+   - `flutter build apk --release`
+   - `adb install -r build/app/outputs/flutter-apk/app-release.apk`
+   - Verify: `adb shell dumpsys package com.ryan.anymex.devrel | grep versionName`
+
 ## Hard rules - do NOT
 
 - Do NOT `adb uninstall com.ryan.anymex.devrel` or `com.ryan.anymex.dev` - it
