@@ -23,11 +23,11 @@ add the current working task here
 
 ## Daily contributor loop
 ```bash
-git fetch upstream
-git checkout -b fix/<thing> upstream/main
+git fetch origin
+git checkout -b fix/<thing> origin/main
 # ... edit ...
 flutter test        # and: dart analyze <changed files>
-git push -u origin fix/<thing>    # SSH, no token prompt
+git push -u fork fix/<thing>    # SSH, no token prompt
 # Open PR: base RyanYuuki:main <- head Cosmicmaaw:fix/<thing>
 ```
 
