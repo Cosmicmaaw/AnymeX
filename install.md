@@ -13,9 +13,13 @@ own features and bug fixes.
   Re-check before trusting this number (see step 1).
 - User's working branch: `main` (contains user's own commits on top of upstream;
   may also have uncommitted edits in `android/` files).
-- Target app on device: `com.ryan.anymex.dev` ("AnymeX Dev") - both the debug
-  and release build types use `applicationIdSuffix ".dev"` (local change in
-  `android/app/build.gradle.kts`). It is the ONLY app to manage.
+- Apps on device (all separate packages, installed side-by-side):
+  - `com.ryan.anymex` - official AnymeX (stable from upstream releases) - do NOT touch.
+  - `com.ryan.anymex.devrel` ("AnymeX Dev") - the user's **release** build,
+    for daily use. Built with `flutter build apk --release`.
+  - `com.ryan.anymex.dev` ("AnymeX Dev Debug") - the user's **debug** build,
+    for live testing / hot reload (`flutter run`).
+  The `.dev`/`.devrel` suffixes are a local change in `android/app/build.gradle.kts`.
 - Preferred build for daily use: **release** (`flutter build apk --release`) -
   the debug variant is much slower (JIT). Release is signed with the debug
   keystore when `android/key.properties` does not exist.
@@ -26,7 +30,8 @@ own features and bug fixes.
 
 ## Goal
 
-Keep ONE app on the device (`com.ryan.anymex.dev`) that is:
+Keep the user's two dev apps (`.devrel` release and `.dev` debug) on the
+device, both:
 
 - up to date with official upstream changes, and
 - carrying the user's own features/fixes on top.
@@ -44,6 +49,7 @@ git tag --sort=-v:refname | head -1
 # or via GitHub API:
 curl -s https://api.github.com/repos/RyanYuuki/AnymeX/releases/latest | grep '"tag_name"'
 # what is installed on the device:
+adb shell dumpsys package com.ryan.anymex.devrel | grep -E "versionName|versionCode"
 adb shell dumpsys package com.ryan.anymex.dev | grep -E "versionName|versionCode"
 # what the user's branch has that upstream doesn't (and vice versa):
 git rev-list --left-right --count origin/main...main   # left=behind, right=ahead
@@ -79,25 +85,29 @@ Conflict policy when rebasing:
 - Sanity check afterwards: `git log --oneline origin/main..main` should show
   the user's commits; `flutter analyze` should not report new errors.
 
-## Step 3 - Build and install the .dev app
+## Step 3 - Build and install
 
 ```bash
+# release (daily app, package com.ryan.anymex.devrel)
 flutter build apk --release
 adb install -r build/app/outputs/flutter-apk/app-release.apk
+
+# debug (live testing, package com.ryan.anymex.dev)
+flutter build apk --debug    # or: flutter run -d 10BE7J1FF5000UB
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+
 # verify:
+adb shell dumpsys package com.ryan.anymex.devrel | grep -E "versionName|versionCode"
 adb shell dumpsys package com.ryan.anymex.dev | grep -E "versionName|versionCode"
 ```
 
-(`flutter run -d 10BE7J1FF5000UB` installs the slower debug variant of the
-same `.dev` app; use it only for hot reload during development.)
-
 ## Hard rules - do NOT
 
-- Do NOT `adb uninstall com.ryan.anymex.dev` - it wipes app data and can only
-  be reinstalled if the same debug keystore is still used. Always use
-  `adb install -r` (replace, keep data).
-- Do NOT change `applicationIdSuffix ".dev"`, the debug signing config, or the
-  `com.ryan.anymex.dev` application ID.
+- Do NOT `adb uninstall com.ryan.anymex.devrel` or `com.ryan.anymex.dev` - it
+  wipes app data and can only be reinstalled if the same debug keystore is
+  still used. Always use `adb install -r` (replace, keep data).
+- Do NOT change the `applicationIdSuffix` values (`.dev` debug, `.devrel`
+  release), the signing config, or the application IDs.
 - Do NOT delete or regenerate `~/.android/debug.keystore` (back it up if asked).
 - Do NOT push rewritten history to `fork` without `--force-with-lease`, and only
   if the user asks.

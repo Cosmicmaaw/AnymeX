@@ -92,9 +92,9 @@ android {
 
     buildTypes {
         getByName("release") {
-            // LOCAL DEV: keep the AnymeX Dev identity on release builds too, so
-            // the .dev app gets release performance and updates in place.
-            applicationIdSuffix = ".dev"
+            // LOCAL DEV: release build has its own identity so it can be
+            // installed side-by-side with the debug build (.dev).
+            applicationIdSuffix = ".devrel"
             versionNameSuffix = "-dev"
             manifestPlaceholders["appName"] = "AnymeX Dev"
             signingConfig = if (hasKeystore) {
@@ -115,7 +115,7 @@ android {
             // com.ryan.anymex release instead of replacing it. Do not commit.
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            manifestPlaceholders["appName"] = "AnymeX Dev"
+            manifestPlaceholders["appName"] = "AnymeX Dev Debug"
             signingConfig = if (hasKeystore) {
                 signingConfigs.getByName("release")
             } else {
