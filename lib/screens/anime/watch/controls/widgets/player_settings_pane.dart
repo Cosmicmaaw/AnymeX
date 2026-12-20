@@ -136,14 +136,14 @@ class _PlayerSettingsPaneState extends State<PlayerSettingsPane> {
           icon: Icons.blur_on_rounded,
           title: context.l10n.ambientMode,
           subtitle: context.l10n.ambientModeDescription,
-          value: settings.ambientMode,
+          value: settings.ambientMode.value,
           onChanged: (val) {
             setState(() {
-              settings.ambientMode = val;
+              settings.ambientMode.value = val;
             });
           },
         ),
-        if (settings.ambientMode) ...[
+        if (settings.ambientMode.value) ...[
           AnymeXTile.slider(
             icon: Icons.blur_circular_rounded,
             title: context.l10n.ambientBlur,

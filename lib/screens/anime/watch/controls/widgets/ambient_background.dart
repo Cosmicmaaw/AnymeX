@@ -88,7 +88,7 @@ class AmbientBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = Get.find<Settings>();
     return Obx(() {
-      if (!settings.ambientMode) {
+      if (!settings.ambientMode.value) {
         return const SizedBox.shrink();
       }
       final blur = ambientBlurSigma(settings.ambientBlur);

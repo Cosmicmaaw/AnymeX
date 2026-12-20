@@ -296,7 +296,7 @@ class Settings extends GetxController {
     UISettingsKeys.enableSeekPreview.set(enabled);
   }
 
-  final RxBool ambientMode = PlayerKeys.ambientMode.get<bool>(false).obs;
+  late final RxBool ambientMode = PlayerKeys.ambientMode.get<bool>(false).obs;
 
   void setAmbientMode(bool enabled) {
     ambientMode.value = enabled;
@@ -1332,18 +1332,6 @@ class Settings extends GetxController {
     PlayerSettingsKeys.pauseOnPaneOpen.set(value);
   }
 
-  bool get ambientMode {
-    try {
-      return _getPlayerSetting((s) => s.ambientMode);
-    } catch (_) {
-      return PlayerSettingsKeys.ambientMode.get<bool>(false);
-    }
-  }
-
-  set ambientMode(bool value) {
-    playerSettings.update((s) => s?.ambientMode = value);
-    PlayerSettingsKeys.ambientMode.set(value);
-  }
 
   double get ambientBlur {
     try {

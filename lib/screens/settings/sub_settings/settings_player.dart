@@ -235,10 +235,10 @@ class _SettingsPlayerState extends State<SettingsPlayer> {
                       icon: Icons.blur_on_rounded,
                       title: context.l10n.ambientMode,
                       subtitle: context.l10n.ambientModeDescription,
-                      value: settings.ambientMode,
-                      onChanged: (val) => settings.ambientMode = val,
+                      value: settings.ambientMode.value,
+                      onChanged: (val) => settings.ambientMode.value = val,
                     ),
-                    if (settings.ambientMode) ...[
+                    if (settings.ambientMode.value) ...[
                       AnymeXTile.slider(
                         icon: Icons.blur_circular_rounded,
                         title: context.l10n.ambientBlur,

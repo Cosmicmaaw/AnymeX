@@ -238,7 +238,7 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
     }
     return _basePlayer.getVideoWidget(
       fit: videoFit.value,
-      fill: settings.ambientMode ? Colors.transparent : null,
+      fill: settings.ambientMode.value ? Colors.transparent : null,
     );
   }
 

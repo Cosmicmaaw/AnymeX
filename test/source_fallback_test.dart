@@ -90,6 +90,9 @@ class _FakeSource extends Source implements SourceMethods {
   Future<void> cancelRequest(String token) async {}
 
   @override
+  Future<DMedia?> resolveUrl(String url) async => null;
+
+  @override
   Future<List<SourcePreference>> getPreference() async => const [];
 
   @override

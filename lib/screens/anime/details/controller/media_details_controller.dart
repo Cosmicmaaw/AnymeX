@@ -1837,33 +1837,6 @@ class MediaDetailsController extends GetxController {
   double getChapterProgress(Chapter chapter) {
     final offline = offlineMedia.value;
     if (offline == null) return 0.0;
-<<<<<<< HEAD
-
-    bool matches(Chapter c) =>
-        (c.link != null && c.link!.isNotEmpty && c.link == chapter.link) ||
-        (c.number != null && c.number == chapter.number);
-
-    final current = offline.currentChapter;
-    final currentMatch = (current != null && matches(current)) ? current : null;
-    final readChaptersList = offline.readChapters ?? <Chapter>[];
-    final savedMatch = readChaptersList.firstWhereOrNull(matches);
-    final candidate = currentMatch ?? savedMatch ?? chapter;
-
-    final totalPages = candidate.totalPages ?? 0;
-    final currentPage = candidate.pageNumber ?? 0;
-    if (totalPages > 0 && currentPage > 0) {
-      return (currentPage / totalPages).clamp(0.0, 1.0);
-    }
-
-    final maxOffset = candidate.maxOffset ?? 0.0;
-    final currentOffset = candidate.currentOffset ?? 0.0;
-    if (maxOffset > 0 && currentOffset > 0) {
-      return (currentOffset / maxOffset).clamp(0.0, 1.0);
-    }
-
-    if (savedMatch != null) return 1.0;
-    return 0.0;
-=======
     final readChaptersList = offline.readChapters ?? <Chapter>[];
     final hasSavedProgress = readChaptersList.any((c) =>
         (c.link != null && c.link!.isNotEmpty && c.link == chapter.link) ||
@@ -1880,7 +1853,6 @@ class MediaDetailsController extends GetxController {
       maxOffset: savedChap.maxOffset,
       hasSavedProgress: hasSavedProgress,
     );
->>>>>>> 73383700 (fix(ui): details, widgets, readers, progress and profile updates)
   }
 
   Future<void> checkIfInCustomList() async {
