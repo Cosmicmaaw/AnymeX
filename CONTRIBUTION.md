@@ -16,7 +16,17 @@ add the current working task here
 
 ## Finished
 (here add the folder included for reach of the finished tasks)
-(none right now - the 7 previous tasks were sent in PR #712: https://github.com/RyanYuuki/AnymeX/pull/712)
+
+Upstreamable work, not yet sent:
+
+- fix(profile): keep transparent avatars transparent (`1eaf9292`)
+- fix(extensions): surface install and update failures (`f82a3ad2`)
+- fix(comments): sync episode/chapter tag across the details page (`002e18f0`)
+- feat(sources): auto-fallback across extensions, manga order, chapter fixes, Minimal card (`d9f9383c`)
+
+Already sent for review in PR #712 (open): extension health badges, ambient player
+mode, AniList about-me preprocessing, settings keys, details/widgets/readers/progress
+UI fixes. https://github.com/RyanYuuki/AnymeX/pull/712
 
 ## Next steps
 1. PR #712 (all 7 finished tasks) is open: https://github.com/RyanYuuki/AnymeX/pull/712 - awaiting review; address reviewer feedback if any.
