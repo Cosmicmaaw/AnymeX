@@ -26,7 +26,7 @@ class _FakeSource extends Source implements SourceMethods {
     this.delay = Duration.zero,
   }) : super(id: id, name: 'Fake $id', itemType: ItemType.anime);
 
-  final List<DMedia> Function(String query)? responder;
+  final List<XMedia> Function(String query)? responder;
   final Object? Function(String query)? errorToThrow;
   final Duration delay;
   int searchCalls = 0;
@@ -49,8 +49,13 @@ class _FakeSource extends Source implements SourceMethods {
   }
 
   @override
-  Future<DMedia> getDetail(DMedia media, {SourceParams? parameters}) async =>
+  Future<XMedia> getDetail(XMedia media, {SourceParams? parameters}) async =>
       media;
+
+  @override
+  Future<List<XEpisode>> getSeasonEpisodes(XSeason season,
+          {SourceParams? parameters}) async =>
+      const [];
 
   @override
   Future<Pages> getPopular(int page, {SourceParams? parameters}) async =>
@@ -61,17 +66,17 @@ class _FakeSource extends Source implements SourceMethods {
       Pages(list: const []);
 
   @override
-  Future<List<PageUrl>> getPageList(DEpisode episode,
+  Future<List<PageUrl>> getPageList(XEpisode episode,
           {SourceParams? parameters}) async =>
       const [];
 
   @override
-  Future<List<Video>> getVideoList(DEpisode episode,
+  Future<List<Video>> getVideoList(XEpisode episode,
           {SourceParams? parameters}) async =>
       const [];
 
   @override
-  Stream<Video>? getVideoListStream(DEpisode episode,
+  Stream<Video>? getVideoListStream(XEpisode episode,
           {SourceParams? parameters}) =>
       null;
 
@@ -90,7 +95,7 @@ class _FakeSource extends Source implements SourceMethods {
   Future<void> cancelRequest(String token) async {}
 
   @override
-  Future<DMedia?> resolveUrl(String url) async => null;
+  Future<XMedia?> resolveUrl(String url) async => null;
 
   @override
   Future<List<SourcePreference>> getPreference() async => const [];
@@ -326,7 +331,7 @@ void main() {
       final source = _FakeSource(
         id: 'good',
         responder: (_) => [
-          DMedia(
+          XMedia(
             title: 'Frieren',
             url: 'https://example.com/frieren',
             description: 'desc',
@@ -359,7 +364,7 @@ void main() {
         id: 'slow',
         delay: const Duration(milliseconds: 300),
         responder: (_) => [
-          DMedia(title: 'Frieren', url: 'https://example.com/frieren'),
+          XMedia(title: 'Frieren', url: 'https://example.com/frieren'),
         ],
       );
 
@@ -387,7 +392,7 @@ void main() {
       final unrelated = _FakeSource(
         id: 'unrelated',
         responder: (_) => [
-          DMedia(
+          XMedia(
             title: 'Naruto Shippuden',
             url: 'https://example.com/naruto',
             description: 'desc',

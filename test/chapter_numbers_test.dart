@@ -7,15 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Some extensions return chapters with no usable numeric episode number
 /// (empty/0/placeholder) — the real number is only in the chapter name or
-/// the URL slug, or nowhere at all. Every DEpisode → Chapter conversion
+/// the URL slug, or nowhere at all. Every XEpisode → Chapter conversion
 /// must resolve numbers from those sources (and number sequentially as a
 /// last resort) instead of collapsing every chapter to 0.
-DEpisode dep({
+XEpisode dep({
   String episodeNumber = '',
   String? name,
   String? url = 'https://example.com/chapter',
 }) =>
-    DEpisode(episodeNumber: episodeNumber, name: name, url: url);
+    XEpisode(episodeNumber: episodeNumber, name: name, url: url);
 
 void main() {
   group('parseChapterNumberFromName', () {
@@ -54,7 +54,7 @@ void main() {
     });
   });
 
-  group('DEpisode.toChapter resolution', () {
+  group('XEpisode.toChapter resolution', () {
     test('falls back to the URL slug when name has no number', () {
       final chapter = dep(name: 'The Beginning', url: 'https://x/chapter-7')
           .toChapter();
@@ -75,10 +75,10 @@ void main() {
     });
   });
 
-  group('DEpisodeToChapter', () {
+  group('XEpisodeToChapter', () {
     test('empty episode numbers resolve from names (no crash, no zeros)',
         () {
-      final chapters = DEpisodeToChapter([
+      final chapters = XEpisodeToChapter([
         dep(name: 'Chapter 10', url: 'https://x/10'),
         dep(name: 'Chapter 11', url: 'https://x/11'),
         dep(name: 'Chapter 12', url: 'https://x/12'),
@@ -88,7 +88,7 @@ void main() {
     });
 
     test('no numbers anywhere numbers sequentially instead of all 0', () {
-      final chapters = DEpisodeToChapter([
+      final chapters = XEpisodeToChapter([
         dep(name: 'Alpha', url: 'https://x/a'),
         dep(name: 'Beta', url: 'https://x/b'),
         dep(name: 'Gamma', url: 'https://x/c'),
@@ -141,7 +141,7 @@ void main() {
   group('Media.fromDManga chapter numbers', () {
     test('reversed display order carries resolved numbers', () {
       final media = Media.fromDManga(
-        DMedia(
+        XMedia(
           title: 'Test',
           url: 'https://x/manga',
           description: 'desc',
@@ -159,7 +159,7 @@ void main() {
     test('numberless chapters are numbered sequentially in display order',
         () {
       final media = Media.fromDManga(
-        DMedia(
+        XMedia(
           title: 'Test',
           url: 'https://x/manga',
           description: 'desc',

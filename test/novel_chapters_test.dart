@@ -9,9 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// collapse to number 0, and AniList novels parsed from the small
 /// (list/search) payload must stay novels with their chapter count.
 void main() {
-  group('DEpisode.toChapter number parsing', () {
+  group('XEpisode.toChapter number parsing', () {
     Chapter chapterFor(String episodeNumber, String? name) {
-      return DEpisode(
+      return XEpisode(
         episodeNumber: episodeNumber,
         name: name,
         url: 'https://example.com/chapter',
