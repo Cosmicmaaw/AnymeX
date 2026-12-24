@@ -182,7 +182,6 @@ class _UserMediaListPageState extends State<UserMediaListPage>
           episodeCount: '0',
           totalEpisodes: f.episodes?.toString() ?? '?',
           rating: f.averageScore?.toStringAsFixed(1),
-          score: f.averageScore?.toStringAsFixed(1),
         );
       }).toList();
       data['Favourites'] = favEntries;

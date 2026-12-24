@@ -6,6 +6,7 @@ import 'package:anymex/screens/downloads/services/novel_downloader.dart';
 import 'package:anymex/screens/novel/details/controller/details_controller.dart';
 import 'package:anymex/widgets/non_widgets/snackbar.dart';
 import 'package:anymex/controllers/service_handler/service_handler.dart';
+import 'package:anymex/utils/chapter_progress.dart';
 import 'package:anymex/utils/function.dart';
 import 'package:anymex/widgets/animation/slide_scale.dart';
 import 'package:anymex/widgets/common/anymex_scaffold.dart';
@@ -48,19 +49,7 @@ class ChapterListItem extends StatelessWidget {
         ? chapter.link == continueChapter!.link
         : (chapter.number == continueChapter?.number &&
             chapter.scanlator == continueChapter?.scanlator);
-    final novSavedPage = savedChaps?.pageNumber;
-    final novSavedTotal = savedChaps?.totalPages;
-    final isPageComplete = novSavedPage != null &&
-        novSavedTotal != null &&
-        novSavedTotal > 0 &&
-        (novSavedPage >= novSavedTotal ||
-            novSavedPage >= novSavedTotal - 1 ||
-            (novSavedPage / novSavedTotal) >= 0.95);
-    final isOffsetComplete = savedChaps != null &&
-        savedChaps.currentOffset != null &&
-        savedChaps.maxOffset != null &&
-        savedChaps.maxOffset! > 0 &&
-        (savedChaps.currentOffset! / savedChaps.maxOffset!) >= 0.95;
+    final chapterComplete = isChapterReadComplete(savedChaps);
 
     final bool alreadyRead;
     final auth = Get.find<ServiceHandler>();
@@ -71,10 +60,9 @@ class ChapterListItem extends StatelessWidget {
           ?.episodeCount;
       final progressNum = double.tryParse(userProgress ?? '')?.toInt() ?? 0;
       alreadyRead = (chapter.number != null && chapter.number! <= progressNum) ||
-          isPageComplete ||
-          isOffsetComplete;
+          chapterComplete;
     } else {
-      alreadyRead = isPageComplete || isOffsetComplete;
+      alreadyRead = chapterComplete;
     }
 
     return SlideAndScaleAnimation(
@@ -178,14 +166,10 @@ class ChapterListItem extends StatelessWidget {
   }
 
   Widget _buildChapterProgress(BuildContext context, Chapter savedChap) {
-    final totalPages = savedChap.totalPages ?? 1;
-    final currentPage = savedChap.pageNumber ?? 0;
-    final progress =
-        totalPages > 0 ? (currentPage / totalPages).clamp(0.0, 1.0) : 0.0;
-    final progressPercentage = (progress * 100).toInt();
+    final progress = chapterProgressFraction(savedChap);
 
-    if (progressPercentage > 0) {
-      return _buildReadChapter(context, savedChap);
+    if (progress > 0) {
+      return _buildReadChapter(context, progress);
     }
 
     return Container(
@@ -204,12 +188,7 @@ class ChapterListItem extends StatelessWidget {
     );
   }
 
-  Widget _buildReadChapter(BuildContext context, Chapter chapter) {
-    final totalPages = chapter.totalPages ?? 1;
-    final currentPage = chapter.pageNumber ?? 0;
-    final progress =
-        totalPages > 0 ? (currentPage / totalPages).clamp(0.0, 1.0) : 0.0;
-
+  Widget _buildReadChapter(BuildContext context, double progress) {
     return Container(
       width: 40,
       height: 40,
@@ -242,9 +221,10 @@ class ChapterListItem extends StatelessWidget {
   }
 
   Widget _buildChapterInfo(BuildContext context, Chapter? savedChaps) {
-    final progressText = savedChaps?.pageNumber != null
-        ? ' (${savedChaps?.pageNumber}/${savedChaps?.totalPages})'
-        : '';
+    final progressText =
+        (savedChaps?.pageNumber != null && (savedChaps?.totalPages ?? 0) > 1)
+            ? ' (${savedChaps?.pageNumber}/${savedChaps?.totalPages})'
+            : '';
     final chapterMetaLabel =
         (chapter.scanlator?.isNotEmpty ?? false) ? chapter.scanlator! : '';
     final chapterMetaText = [

@@ -10,6 +10,7 @@ import 'package:anymex/screens/manga/widgets/chapter_ranges.dart';
 import 'package:anymex/screens/novel/details/controller/details_controller.dart';
 import 'package:anymex/screens/novel/details/widgets/chapter_item.dart';
 import 'package:anymex/screens/anime/widgets/wrongtitle_modal.dart';
+import 'package:anymex/utils/chapter_progress.dart';
 import 'package:anymex/utils/function.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/common/source_selector.dart';
@@ -136,22 +137,7 @@ class _ChapterSliverSectionState extends State<ChapterSliverSection> {
     return progress ?? 0;
   }
 
-  bool _isChapterCompleted(Chapter? chapter) {
-    if (chapter == null) return false;
-    final pageNum = chapter.pageNumber;
-    final totalPgs = chapter.totalPages;
-    if (pageNum != null && totalPgs != null && totalPgs > 0) {
-      return pageNum >= totalPgs ||
-          pageNum >= totalPgs - 1 ||
-          (pageNum / totalPgs) >= 0.95;
-    }
-    final currentOffset = chapter.currentOffset;
-    final maxOffset = chapter.maxOffset;
-    if (currentOffset != null && maxOffset != null && maxOffset > 0) {
-      return (currentOffset / maxOffset) >= 0.95;
-    }
-    return false;
-  }
+  bool _isChapterCompleted(Chapter? chapter) => isChapterReadComplete(chapter);
 
   Chapter? _findContinueChapter(
     List<Chapter> chapters,

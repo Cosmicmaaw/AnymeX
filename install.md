@@ -4,6 +4,34 @@ This file explains how to update the user's personal AnymeX build on their
 Android device from the official upstream repository, while keeping the user's
 own features and bug fixes.
 
+## Read me first: compare with the official repo
+
+Whenever this file is read, first fetch upstream and check the official copy of
+these instructions before applying them - the facts below go stale:
+
+```bash
+git remote -v          # identify the official RyanYuuki/AnymeX remote (origin or upstream)
+git fetch <official-remote>
+git show <official-remote>/main:install.md        # official version (may not exist / may differ)
+git show <official-remote>/main:CONTRIBUTION.md   # official version (may not exist / may differ)
+git diff <official-remote>/main -- install.md CONTRIBUTION.md
+```
+
+Merge anything new from the official version into these instructions before
+proceeding, then follow the process below.
+
+**Duplicate rule (do not guess):** before rebasing, building or keeping any of
+the user's local changes, investigate thoroughly whether the official `main`
+already contains them:
+
+- search the actual upstream code
+  (`git grep -n <symbol> <official-remote>/main -- '*.dart'`), read the relevant
+  files, and check the merge-base;
+- a matching commit subject, a filename, or a line-level diff is NOT proof either way;
+- only call a local change "not upstream" after checking the code itself;
+- if upstream already has it, drop the duplicate (or keep only the minimal
+  extension that is genuinely missing) and tell the user what was already there.
+
 ## Current state (update the facts below when they change)
 
 - Repo: `/home/maaw/Projects/AnymeX` (fork of `RyanYuuki/AnymeX`)

@@ -1081,34 +1081,63 @@ class LocalArchiveService {
           final rawTitle = document.documentInformation.title.trim();
           final chapters = <ParsedEpubChapter>[];
 
-          final bookmarks = document.bookmarks;
-          if (bookmarks.count > 0) {
-            final entries = <({String title, int startPage})>[];
-            for (var i = 0; i < bookmarks.count; i++) {
-              final bm = bookmarks[i];
-              final destPage = bm.destination?.page;
+          final doc = document;
+          final entries = <({String title, int startPage})>[];
+          void collectBookmarks(PdfBookmarkBase base) {
+            for (var i = 0; i < base.count; i++) {
+              final bm = base[i];
+              // `destination` is null when the outline entry relies on a
+              // named destination, so resolve that as well.
+              final dest = bm.destination ?? bm.namedDestination?.destination;
+              final destPage = dest?.page;
               final pageIdx =
-                  destPage != null ? document.pages.indexOf(destPage) : -1;
+                  destPage != null ? doc.pages.indexOf(destPage) : -1;
               if (pageIdx >= 0) {
+                final title = bm.title.trim();
                 entries.add((
-                  title: bm.title.trim().isNotEmpty
-                      ? bm.title.trim()
-                      : 'Section ${i + 1}',
+                  title: title.isNotEmpty
+                      ? title
+                      : 'Section ${entries.length + 1}',
                   startPage: pageIdx,
                 ));
               }
+              // Outlines are trees; nested bookmarks are just as valid as
+              // top-level ones and would otherwise be silently dropped.
+              collectBookmarks(bm);
             }
+          }
+
+          collectBookmarks(doc.bookmarks);
+          if (entries.isNotEmpty) {
             entries.sort((a, b) => a.startPage.compareTo(b.startPage));
-            for (var i = 0; i < entries.length; i++) {
-              final start = entries[i].startPage;
-              final end = (i + 1 < entries.length
-                      ? entries[i + 1].startPage - 1
+            // Several bookmarks can point at the same page; keep the first.
+            final unique = <({String title, int startPage})>[];
+            for (final entry in entries) {
+              if (unique.isNotEmpty &&
+                  unique.last.startPage == entry.startPage) {
+                continue;
+              }
+              unique.add(entry);
+            }
+            var number = 1.0;
+            if (unique.first.startPage > 0) {
+              final leadingEnd = unique.first.startPage - 1;
+              chapters.add(ParsedEpubChapter(
+                title: 'Pages 1-${leadingEnd + 1}',
+                entryPath: 'pdf_pages::0-$leadingEnd',
+                number: number++,
+              ));
+            }
+            for (var i = 0; i < unique.length; i++) {
+              final start = unique[i].startPage;
+              final end = (i + 1 < unique.length
+                      ? unique[i + 1].startPage - 1
                       : pageCount - 1)
                   .clamp(start, pageCount - 1);
               chapters.add(ParsedEpubChapter(
-                title: entries[i].title,
+                title: unique[i].title,
                 entryPath: 'pdf_pages::$start-$end',
-                number: (i + 1).toDouble(),
+                number: number++,
               ));
             }
           }

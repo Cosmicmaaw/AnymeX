@@ -10,6 +10,9 @@ class CarouselData {
   String? nativeTitle;
   String? poster;
   String? extraData;
+  /// Whether [extraData] is a normalized (0-100) user score rather than an
+  /// average rating on the usual 0-10 scale.
+  bool extraDataIsScore;
   String? userScore;
   String? rating;
   String? source;
@@ -32,6 +35,7 @@ class CarouselData {
     this.nativeTitle,
     this.poster,
     this.extraData,
+    this.extraDataIsScore = false,
     this.userScore,
     this.rating,
     this.source,
@@ -91,6 +95,7 @@ class CarouselData {
       nativeTitle: nativeTitle,
       poster: poster,
       extraData: extraData,
+      extraDataIsScore: extraDataIsScore,
       userScore: userScore,
       rating: rating,
       source: source,

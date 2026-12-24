@@ -18,6 +18,7 @@ import 'package:anymex/screens/downloads/services/novel_downloader.dart';
 import 'package:anymex/services/local_library/local_archive_service.dart';
 import 'package:anymex/services/local_library/local_library_paths.dart';
 import 'package:anymex/services/volume_key_handler.dart';
+import 'package:anymex/utils/chapter_progress.dart';
 import 'package:anymex/utils/logger.dart';
 import 'package:anymex_extension_runtime_bridge/anymex_extension_runtime_bridge.dart';
 import 'package:file_picker/file_picker.dart';
@@ -342,7 +343,7 @@ class NovelReaderController extends GetxController {
       unawaited(prefetchNextChapter());
     }
 
-    if (pageReaderMode.value) {
+    if (pageReaderMode.value && maxScrollExtent > 0) {
       double pageHeight = Get.height -
           MediaQuery.of(Get.context!).padding.top -
           MediaQuery.of(Get.context!).padding.bottom;
@@ -354,7 +355,7 @@ class NovelReaderController extends GetxController {
     currentChapter.value.maxOffset = maxScrollExtent;
     currentChapter.value.lastReadTime = DateTime.now().millisecondsSinceEpoch;
 
-    if (pageReaderMode.value) {
+    if (pageReaderMode.value && maxScrollExtent > 0) {
       currentChapter.value.pageNumber = currentPage.value;
       currentChapter.value.totalPages = totalPages.value;
     }
@@ -922,13 +923,19 @@ class NovelReaderController extends GetxController {
   void _saveTracking({bool syncToCloud = true}) {
     consecutiveReads.value++;
     final chNumber = currentChapter.value.number;
-    if (chNumber != null) {
-      savedChapter.value = offlineStorageController.getReadChapter(
-              media.id, chNumber) ??
-          currentChapter.value;
-    } else {
-      savedChapter.value = currentChapter.value;
+    final existing = chNumber != null
+        ? offlineStorageController.getReadChapter(media.id, chNumber)
+        : null;
+    if (existing != null) {
+      // The chapter list entry carries no page/offset data. Opening a chapter
+      // must not wipe what was already saved for it, so keep the persisted
+      // position unless the reader has produced a newer one.
+      currentChapter.value.pageNumber ??= existing.pageNumber;
+      currentChapter.value.totalPages ??= existing.totalPages;
+      currentChapter.value.currentOffset ??= existing.currentOffset;
+      currentChapter.value.maxOffset ??= existing.maxOffset;
     }
+    savedChapter.value = existing ?? currentChapter.value;
     Future.microtask(() {
       offlineStorageController.addOrUpdateNovel(
           media, chapters, currentChapter.value, source);
@@ -980,11 +987,7 @@ class NovelReaderController extends GetxController {
   bool _hasFinishedCurrentMedia() {
     final chapter = currentChapter.value;
     final chapterNumber = chapter.number;
-    if (chapterNumber == null ||
-        chapter.pageNumber == null ||
-        chapter.totalPages == null ||
-        chapter.totalPages! <= 0 ||
-        chapter.pageNumber! < chapter.totalPages!) {
+    if (chapterNumber == null || !isChapterReadComplete(chapter)) {
       return false;
     }
     final totalChapters = double.tryParse(media.totalChapters ?? '');

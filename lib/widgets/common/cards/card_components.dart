@@ -30,13 +30,17 @@ IconData getIconForVariant(String extraData, DataVariant variant, ItemType type)
   }
 }
 
-String _formatCardScore(double parsed, {bool isPoint100 = false}) {
+String _formatNormalizedScore(double parsed) {
   if (Get.isRegistered<AnilistAuth>()) {
-    return Get.find<AnilistAuth>().formatScore(parsed, isPoint100: isPoint100);
+    return Get.find<AnilistAuth>().formatScore(parsed);
   }
-  final normalized = isPoint100 ? parsed / 10.0 : parsed;
-  return normalized.toStringAsFixed(1);
+  return (parsed / 10.0).toStringAsFixed(1);
 }
+
+/// Average/community ratings use the usual 0-10 scale, while scores are
+/// normalized to 0-100.
+String _formatRating(double parsed) =>
+    _formatNormalizedScore((parsed * 10.0).clamp(0.0, 100.0));
 
 class CardScoreDisplay {
   final String text;
@@ -55,7 +59,7 @@ CardScoreDisplay? resolveListCardScore(
   final userParsed = double.tryParse((itemData.userScore ?? '').trim());
   if (userParsed != null && userParsed > 0) {
     return CardScoreDisplay(
-      text: _formatCardScore(userParsed, isPoint100: true),
+      text: _formatNormalizedScore(userParsed),
       isUserScore: true,
     );
   }
@@ -63,7 +67,7 @@ CardScoreDisplay? resolveListCardScore(
   final avgParsed = double.tryParse((itemData.rating ?? '').trim());
   if (avgParsed != null && avgParsed > 0) {
     return CardScoreDisplay(
-      text: _formatCardScore(avgParsed),
+      text: _formatRating(avgParsed),
       isUserScore: false,
     );
   }
@@ -157,7 +161,9 @@ String getBadgeText(CarouselData itemData, DataVariant variant, ItemType type) {
   if (icon == Iconsax.star5) {
     final parsed = double.tryParse(text);
     if (parsed != null && parsed > 0) {
-      return _formatCardScore(parsed);
+      return itemData.extraDataIsScore
+          ? _formatNormalizedScore(parsed)
+          : _formatRating(parsed);
     }
   }
   return text.replaceAll('_', ' ');

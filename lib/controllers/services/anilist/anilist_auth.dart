@@ -24,6 +24,7 @@ import 'package:anymex/models/Media/media.dart';
 import 'package:anymex/screens/notifications/notification_controller.dart';
 import 'package:anymex/services/commentum_service.dart';
 import 'package:anymex/utils/logger.dart';
+import 'package:anymex/utils/score_format.dart';
 import 'package:anymex/utils/string_extensions.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/non_widgets/snackbar.dart';
@@ -61,51 +62,17 @@ class AnilistAuth extends GetxController {
   AnilistUserSettings? cachedSettings;
   AnilistSettingsMetadata? cachedMetadata;
 
-  String formatScore(double? rawScore, {bool isPoint100 = false}) {
-    if (rawScore == null || rawScore == 0) return '0.0';
-    final format = (isLoggedIn.value ? cachedSettings?.scoreFormat : null) ?? 'POINT_10_DECIMAL';
-    final score100 = isPoint100
-        ? rawScore
-        : (rawScore <= 10.0 ? rawScore * 10.0 : rawScore);
-    final score10 = isPoint100
-        ? rawScore / 10.0
-        : (rawScore > 10.0 ? rawScore / 10.0 : rawScore);
-    switch (format) {
-      case 'POINT_100':
-        return score100.round().toString();
-      case 'POINT_10_DECIMAL':
-        return score10.toStringAsFixed(1);
-      case 'POINT_10':
-        return score10.round().toString();
-      case 'POINT_5':
-        return (score10 / 2.0).round().toString();
-      case 'POINT_3':
-        if (score100 >= 75) return ':)';
-        if (score100 >= 35) return ':|';
-        return ':(';
-      default:
-        return score10.toStringAsFixed(1);
-    }
-  }
+  String get _scoreFormat =>
+      (isLoggedIn.value ? cachedSettings?.scoreFormat : null) ??
+      defaultScoreFormat;
 
-  double convertNormalizedToFormat(double normalizedScore) {
-    final format = (isLoggedIn.value ? cachedSettings?.scoreFormat : null) ?? 'POINT_10_DECIMAL';
-    switch (format) {
-      case 'POINT_100':
-        return normalizedScore;
-      case 'POINT_10_DECIMAL':
-      case 'POINT_10':
-        return normalizedScore / 10.0;
-      case 'POINT_5':
-        return normalizedScore / 20.0;
-      case 'POINT_3':
-        if (normalizedScore >= 75.0) return 3.0;
-        if (normalizedScore >= 35.0) return 2.0;
-        return 1.0;
-      default:
-        return normalizedScore / 10.0;
-    }
-  }
+  /// Formats a normalized (0-100) score using the user's AniList format.
+  String formatScore(double? normalizedScore) =>
+      formatNormalizedScore(normalizedScore, _scoreFormat);
+
+  /// Converts a normalized (0-100) score to the user's AniList format.
+  double convertNormalizedToFormat(double normalizedScore) =>
+      convertNormalizedScoreToFormat(normalizedScore, _scoreFormat);
 
   void _handle403(http.Response response) {
     AnilistErrorHandler.handleResponse(response);

@@ -272,8 +272,8 @@ double? _chapterRecognitionNumber(String? mangaTitle, String? chapterName) {
 /// slug, then 0. This is the single resolution used by every
 /// XEpisode → Chapter conversion.
 double resolveDEpisodeChapterNumber(XEpisode episode, {String? mangaTitle}) {
-  final episodeNumber = episode.episodeNumber.toDouble();
-  if (episodeNumber != 0) {
+  final episodeNumber = double.tryParse(episode.episodeNumber.trim());
+  if (episodeNumber != null && episodeNumber != 0) {
     return episodeNumber.truncateToDouble();
   }
 
@@ -281,7 +281,7 @@ double resolveDEpisodeChapterNumber(XEpisode episode, {String? mangaTitle}) {
       _chapterRecognitionNumber(mangaTitle, episode.name);
   if (fromName != null) return fromName;
 
-  return parseChapterNumberFromUrl(episode.url) ?? episodeNumber;
+  return parseChapterNumberFromUrl(episode.url) ?? episodeNumber ?? 0;
 }
 
 /// Repairs chapter numbers that came out uniform across a whole list —

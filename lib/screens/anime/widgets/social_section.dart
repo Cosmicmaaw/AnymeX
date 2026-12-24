@@ -143,7 +143,7 @@ class SocialSection extends StatelessWidget {
                           AnymeXText(
                             Get.find<AnilistAuth>().isLoggedIn.value
                                 ? Get.find<AnilistAuth>()
-                                    .formatScore(user.userScore, isPoint100: true)
+                                    .formatScore(user.userScore)
                                 : (user.userScore! / 10.0).toStringAsFixed(1),
                             size: 11,
                             color: theme.onPrimary,

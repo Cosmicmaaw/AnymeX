@@ -140,11 +140,14 @@ class GridAnimeCard extends StatelessWidget {
                 : ItemType.anime));
 
     final isOnlineList = variant == CardVariant.onlinelist;
+    final isTracked = data is TrackedMedia;
     final extraData = isOnlineList
         ? (data is TrackedMedia
             ? (data as TrackedMedia).formattedProgress
             : "${media.episodeCount ?? '??'} | ${media.totalEpisodes ?? '??'}")
-        : (media.score ?? media.rating ?? '');
+        : (isTracked
+            ? (media.score ?? media.rating ?? '')
+            : (media.rating ?? ''));
 
     final carouselData = CarouselData(
       id: media.id,
@@ -155,6 +158,7 @@ class GridAnimeCard extends StatelessWidget {
       episodeCount: media.totalEpisodes,
       progress: media.episodeCount == 'N/A' ? null : media.episodeCount,
       extraData: extraData,
+      extraDataIsScore: !isOnlineList && isTracked && media.score != null,
       userScore: isOnlineList ? media.score : null,
       rating: media.rating,
       source: (media.data.sourceId != null && media.data.sourceId != 'N/A')
