@@ -37,7 +37,7 @@ already contains them:
 - Repo: `/home/maaw/Projects/AnymeX` (fork of `RyanYuuki/AnymeX`)
 - Remotes: `origin` = official `https://github.com/RyanYuuki/AnymeX`,
   `fork` = user's own `git@github.com:Cosmicmaaw/AnymeX`
-- Last known stable official release: **v3.2.2** (pubspec `3.2.2+44`), as of 2026-12-18.
+- Last known stable official release: **v3.2.3** (pubspec `3.2.3+45`), as of 2026-12-24.
   Re-check before trusting this number (see step 1).
 - User's working branch: `main` (contains user's own commits on top of upstream;
   may also have uncommitted edits in `android/` files).

@@ -4,9 +4,9 @@
 - GitHub user: **Cosmicmaaw**
 - Fork: `Cosmicmaaw/AnymeX` (parent: `RyanYuuki/AnymeX`)
 - Local clone: `/home/maaw/Projects/AnymeX`
-- Remotes: `origin` = `git@github.com:Cosmicmaaw/AnymeX.git` (SSH — works, no token needed)
+- Remotes: `origin` = official `https://github.com/RyanYuuki/AnymeX.git`
+- `fork` = `git@github.com:Cosmicmaaw/AnymeX.git` (SSH — works, no token needed)
   - Key: `~/.ssh/id_ed25519` · fingerprint `SHA256:o3ilwC3hyazdodYPxSkOOmTT6gqf3IJLTZxcJ0+mbkc` (registered on GitHub)
-- `upstream` = `https://github.com/RyanYuuki/AnymeX.git`
 - Git identity: Cosmicmaaw <Cosmicmaaw@users.noreply.github.com>
 
 ## Read me first: check the official repo before trusting this file
