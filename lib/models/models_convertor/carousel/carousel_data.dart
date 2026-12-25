@@ -9,6 +9,7 @@ class CarouselData {
   String? englishTitle;
   String? nativeTitle;
   String? poster;
+  String? cover;
   String? extraData;
   /// Whether [extraData] is a normalized (0-100) user score rather than an
   /// average rating on the usual 0-10 scale.
@@ -34,6 +35,7 @@ class CarouselData {
     this.englishTitle,
     this.nativeTitle,
     this.poster,
+    this.cover,
     this.extraData,
     this.extraDataIsScore = false,
     this.userScore,
@@ -49,6 +51,16 @@ class CarouselData {
     this.author,
     this.reason,
   });
+
+  String get displayImage {
+    if (Get.isRegistered<Settings>() &&
+        Get.find<Settings>().cardCustomization.isLandscape &&
+        cover != null &&
+        cover!.trim().isNotEmpty) {
+      return cover!;
+    }
+    return poster ?? '';
+  }
 
   String get displayTitle {
     if (Get.isRegistered<Settings>()) {
@@ -94,6 +106,7 @@ class CarouselData {
       englishTitle: englishTitle,
       nativeTitle: nativeTitle,
       poster: poster,
+      cover: cover,
       extraData: extraData,
       extraDataIsScore: extraDataIsScore,
       userScore: userScore,

@@ -65,6 +65,7 @@ class WatchScreen extends StatefulWidget {
   final anymex.Media anilistData;
   final List<model.Video> episodeTracks;
   final bool shouldTrack;
+  final ActiveServerStream? activeServerStream;
   const WatchScreen({
     super.key,
     required this.episodeSrc,
@@ -73,6 +74,7 @@ class WatchScreen extends StatefulWidget {
     required this.anilistData,
     required this.episodeTracks,
     this.shouldTrack = true,
+    this.activeServerStream,
   });
 
   @override
@@ -92,7 +94,8 @@ class _WatchScreenState extends State<WatchScreen> {
         widget.episodeList,
         widget.anilistData,
         widget.episodeTracks,
-        shouldTrack: widget.shouldTrack));
+        shouldTrack: widget.shouldTrack,
+        activeServerStream: widget.activeServerStream));
     _initWatchiumSync();
     final settings = Get.find<Settings>();
     if (settings.usePosterColor &&
