@@ -306,6 +306,7 @@ class _SettingsExtensionsState extends State<SettingsExtensions> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final isDesktop = MediaQuery.sizeOf(context).width > 600;
     final hPad = isDesktop ? 24.0 : 16.0;
 
@@ -364,6 +365,9 @@ class _SettingsExtensionsState extends State<SettingsExtensions> {
                         subtitle: context.l10n.showRepoCreatorBadgeDesc,
                         value: settings.showExtensionRepoBadge.value,
                         onChanged: settings.saveShowExtensionRepoBadge,
+                        borderRadius: BorderRadius.circular(22),
+                        backgroundColor: colors.surfaceContainerHighest
+                            .opaque(0.25, iReallyMeanIt: true),
                       ),
                       const SizedBox(height: 8),
                       AnymeXTile.toggle(
@@ -373,6 +377,9 @@ class _SettingsExtensionsState extends State<SettingsExtensions> {
                             'Show a warning on extensions that failed a test or were marked broken',
                         value: settings.showExtensionWarningBadges.value,
                         onChanged: settings.saveShowExtensionWarningBadges,
+                        borderRadius: BorderRadius.circular(22),
+                        backgroundColor: colors.surfaceContainerHighest
+                            .opaque(0.25, iReallyMeanIt: true),
                       ),
                     ],
                   );
