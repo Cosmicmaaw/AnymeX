@@ -48,6 +48,7 @@ class _CardCustomizerPageState extends State<CardCustomizerPage> {
     'Floating',
     'Segmented',
     'Ticket',
+    'Minimal',
   ];
 
   @override
@@ -177,6 +178,7 @@ class _CardCustomizerPageState extends State<CardCustomizerPage> {
         'Floating' => 3,
         'Segmented' => 4,
         'Ticket' => 5,
+        'Minimal' => 6,
         _ => 0,
       };
 
@@ -187,6 +189,7 @@ class _CardCustomizerPageState extends State<CardCustomizerPage> {
         3 => 'Floating',
         4 => 'Segmented',
         5 => 'Ticket',
+        6 => 'Minimal',
         _ => 'Default',
       };
 
