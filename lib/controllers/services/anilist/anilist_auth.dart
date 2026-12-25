@@ -1155,6 +1155,178 @@ class AnilistAuth extends GetxController {
     return null;
   }
 
+  Future<bool> toggleFavourite({
+    int? animeId,
+    int? mangaId,
+    int? characterId,
+    int? staffId,
+    int? studioId,
+  }) async {
+    const mutation = r'''
+  mutation ($animeId: Int, $mangaId: Int, $characterId: Int, $staffId: Int, $studioId: Int) {
+    ToggleFavourite(
+      animeId: $animeId,
+      mangaId: $mangaId,
+      characterId: $characterId,
+      staffId: $staffId,
+      studioId: $studioId
+    ) {
+      anime { pageInfo { total } }
+    }
+  }
+  ''';
+    final token = AuthKeys.authToken.get<String?>();
+    if (token == null || token.isEmpty) return false;
+    try {
+      final response = await _anilistPost(
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: {
+          'query': mutation,
+          'variables': {
+            if (animeId != null) 'animeId': animeId,
+            if (mangaId != null) 'mangaId': mangaId,
+            if (characterId != null) 'characterId': characterId,
+            if (staffId != null) 'staffId': staffId,
+            if (studioId != null) 'studioId': studioId,
+          },
+        },
+      );
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+        return decoded['errors'] == null &&
+            decoded['data']?['ToggleFavourite'] != null;
+      }
+      Logger.e('Failed to toggle favourite: ${response.statusCode}');
+    } catch (e) {
+      Logger.e('Error toggling favourite: $e');
+    }
+    return false;
+  }
+
+  /// Looks up one anime, manga, character, staff, or studio on AniList by
+  /// [id] or [search] name and returns `{id, name, image}`.
+  Future<Map<String, dynamic>?> fetchFavouriteEntity({
+    required String kind,
+    int? id,
+    String? search,
+  }) async {
+    final cleanSearch = search?.trim();
+    if ((id == null || id <= 0) &&
+        (cleanSearch == null || cleanSearch.isEmpty)) {
+      return null;
+    }
+    final String query;
+    final String field;
+    switch (kind) {
+      case 'anime':
+      case 'manga':
+        field = 'media';
+        query = r'''
+  query ($id: Int, $search: String, $type: MediaType) {
+    Page(page: 1, perPage: 1) {
+      media(id: $id, type: $type, search: $search) {
+        id
+        title { userPreferred english romaji }
+        coverImage { large }
+      }
+    }
+  }
+''';
+        break;
+      case 'character':
+        field = 'characters';
+        query = r'''
+  query ($id: Int, $search: String) {
+    Page(page: 1, perPage: 1) {
+      characters(id: $id, search: $search) {
+        id
+        name { userPreferred full }
+        image { large }
+      }
+    }
+  }
+''';
+        break;
+      case 'staff':
+        field = 'staff';
+        query = r'''
+  query ($id: Int, $search: String) {
+    Page(page: 1, perPage: 1) {
+      staff(id: $id, search: $search) {
+        id
+        name { userPreferred full }
+        image { large }
+      }
+    }
+  }
+''';
+        break;
+      case 'studio':
+        field = 'studios';
+        query = r'''
+  query ($id: Int, $search: String) {
+    Page(page: 1, perPage: 1) {
+      studios(id: $id, search: $search) {
+        id
+        name
+      }
+    }
+  }
+''';
+        break;
+      default:
+        return null;
+    }
+
+    try {
+      final token = AuthKeys.authToken.get<String?>();
+      final headers = <String, String>{
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      };
+      if (token != null && token.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $token';
+      }
+      final response = await _anilistPost(
+        headers: headers,
+        body: {
+          'query': query,
+          'variables': {
+            if (id != null && id > 0) 'id': id,
+            if (cleanSearch != null && cleanSearch.isNotEmpty)
+              'search': cleanSearch,
+            if (kind == 'anime' || kind == 'manga') 'type': kind.toUpperCase(),
+          },
+        },
+      );
+      if (response.statusCode != 200) return null;
+      final decoded = json.decode(response.body);
+      final list = decoded['data']?['Page']?[field] as List<dynamic>?;
+      if (list == null || list.isEmpty) return null;
+      final node = Map<String, dynamic>.from(list.first as Map);
+      final title = node['title'];
+      final name = node['name'];
+      final image = node['image'] ?? node['coverImage'];
+      return {
+        'id': node['id'] as int?,
+        'name': (title is Map
+                ? (title['userPreferred'] ?? title['english'] ?? title['romaji'])
+                : (name is Map
+                    ? (name['userPreferred'] ?? name['full'])
+                    : node['name']))
+            ?.toString(),
+        'image': image is Map ? image['large'] as String? : null,
+      };
+    } catch (e) {
+      Logger.e('Error fetching favourite entity: $e');
+      return null;
+    }
+  }
+
   Future<Map<String, List<TrackedMedia>>> fetchUserMediaList(
       dynamic user, String type) async {
     const query = r'''

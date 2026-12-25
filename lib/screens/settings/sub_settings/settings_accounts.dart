@@ -4,6 +4,8 @@ import 'package:anymex/controllers/services/storage/anymex_cache_manager.dart';
 import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/models/Service/online_service.dart';
 import 'package:anymex/screens/settings/sub_settings/settings_services.dart';
+import 'package:anymex/screens/profile/profile_page.dart';
+import 'package:anymex/screens/profile/user_profile_page.dart';
 import 'package:anymex/services/commentum_service.dart';
 import 'package:anymex/utils/function.dart';
 import 'package:anymex/utils/theme_extensions.dart';
@@ -142,11 +144,41 @@ class _SettingsAccountsState extends State<SettingsAccounts> {
     );
   }
 
+  int _tabFor(ServicesType type) => switch (type) {
+        ServicesType.anilist => 1,
+        ServicesType.mal => 2,
+        ServicesType.simkl => 3,
+        ServicesType.trakt => 4,
+        ServicesType.mangabaka => 5,
+        ServicesType.mangaupdates => 6,
+        ServicesType.kitsu => 7,
+        _ => 0,
+      };
+
+  void _openServiceProfile(ServicesType type, OnlineService service) {
+    if (type != ServicesType.anilist) {
+      navigate(() => SettingsServices(initialTab: _tabFor(type)));
+      return;
+    }
+    final handler = Get.find<ServiceHandler>();
+    if (handler.serviceType.value == ServicesType.anilist) {
+      navigate(() => const ProfilePage());
+      return;
+    }
+    final id = int.tryParse(service.profileData.value.id ?? '');
+    if (id == null) {
+      navigate(() => SettingsServices(initialTab: _tabFor(type)));
+      return;
+    }
+    navigate(() => UserProfilePage(userId: id));
+  }
+
   Widget _buildTrackingServiceTile(
     BuildContext context, {
     required String serviceIcon,
     required OnlineService service,
     required String title,
+    required ServicesType type,
   }) {
     final colors = context.colors;
 
@@ -168,15 +200,7 @@ class _SettingsAccountsState extends State<SettingsAccounts> {
             : null,
         showChevron: !isLogged,
         onTap: isLogged
-            ? () {
-                final tab = switch (title.toLowerCase()) {
-                  'anilist' => 1,
-                  'myanimelist' => 2,
-                  'simkl' => 3,
-                  _ => 0,
-                };
-                navigate(() => SettingsServices(initialTab: tab));
-              }
+            ? () => _openServiceProfile(type, service)
             : () async {
                 await service.login(context);
                 _autoSyncLinkedAccounts();
@@ -189,13 +213,8 @@ class _SettingsAccountsState extends State<SettingsAccounts> {
                     icon: const Icon(Icons.settings_outlined, size: 20),
                     tooltip: 'Service Settings',
                     onPressed: () {
-                      final tab = switch (title.toLowerCase()) {
-                        'anilist' => 1,
-                        'myanimelist' => 2,
-                        'simkl' => 3,
-                        _ => 0,
-                      };
-                      navigate(() => SettingsServices(initialTab: tab));
+                      navigate(() =>
+                          SettingsServices(initialTab: _tabFor(type)));
                     },
                   ),
                   IconButton(
@@ -233,16 +252,43 @@ class _SettingsAccountsState extends State<SettingsAccounts> {
         'serviceIcon': 'anilist-icon.png',
         'service': serviceHandler.anilistService,
         'title': 'Anilist',
+        'type': ServicesType.anilist,
       },
       {
         'serviceIcon': 'mal-icon.png',
         'service': serviceHandler.malService,
         'title': 'MyAnimeList',
+        'type': ServicesType.mal,
       },
       {
         'serviceIcon': 'simkl-icon.png',
         'service': serviceHandler.simklService,
         'title': 'Simkl',
+        'type': ServicesType.simkl,
+      },
+      {
+        'serviceIcon': 'trakt-icon.png',
+        'service': serviceHandler.traktService,
+        'title': 'Trakt',
+        'type': ServicesType.trakt,
+      },
+      {
+        'serviceIcon': 'mangabaka-icon.png',
+        'service': serviceHandler.mangabakaService,
+        'title': 'MangaBaka',
+        'type': ServicesType.mangabaka,
+      },
+      {
+        'serviceIcon': 'mangaupdates-icon.png',
+        'service': serviceHandler.mangaupdatesService,
+        'title': 'MangaUpdates',
+        'type': ServicesType.mangaupdates,
+      },
+      {
+        'serviceIcon': 'kitsu-icon.png',
+        'service': serviceHandler.kitsuService,
+        'title': 'Kitsu',
+        'type': ServicesType.kitsu,
       },
     ];
 
@@ -267,6 +313,7 @@ class _SettingsAccountsState extends State<SettingsAccounts> {
                         serviceIcon: s['serviceIcon'] as String,
                         service: s['service'] as OnlineService,
                         title: s['title'] as String,
+                        type: s['type'] as ServicesType,
                       ))
                   .toList(),
             ),

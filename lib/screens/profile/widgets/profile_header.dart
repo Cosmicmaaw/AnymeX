@@ -14,6 +14,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:anymex/widgets/helper/platform_builder.dart';
 import 'package:anymex/screens/settings/sub_settings/settings_anilist_api.dart';
+import 'package:anymex/screens/profile/favourites_transfer_page.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
 import 'package:anymex/screens/profile/widgets/closet_page.dart';
 import 'package:anymex/services/commentum_service.dart';
@@ -519,6 +520,16 @@ class DesktopProfileHeader extends StatelessWidget {
                                           ),
                                           _buildBottomSheetOption(
                                             ctx,
+                                            icon: Icons.import_export_rounded,
+                                            label: 'Import / export favourites',
+                                            onTap: () {
+                                              Navigator.pop(ctx);
+                                              navigate(() =>
+                                                  const FavouritesTransferPage());
+                                            },
+                                          ),
+                                          _buildBottomSheetOption(
+                                            ctx,
                                             icon: Iconsax.setting_2,
                                             label: context.l10n.anilistSettings,
                                             onTap: () {
@@ -792,6 +803,16 @@ class MobileProfileHeaderSliver extends StatelessWidget {
                                 ),
                               );
                             }
+                          },
+                        ),
+                        _buildBottomSheetOption(
+                          ctx,
+                          icon: Icons.import_export_rounded,
+                          label: 'Import / export favourites',
+                          onTap: () {
+                            Navigator.pop(ctx);
+                            navigate(() =>
+                                const FavouritesTransferPage());
                           },
                         ),
                         _buildBottomSheetOption(

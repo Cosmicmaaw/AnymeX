@@ -27,6 +27,9 @@ import 'package:anymex/widgets/anymex_widgets/anymex_tile_builder.dart';
 import 'package:anymex/widgets/common/anymex_scaffold.dart';
 import 'package:anymex/widgets/helper/scroll_wrapper.dart';
 import 'package:anymex/widgets/non_widgets/snackbar.dart';
+import 'package:anymex/utils/function.dart';
+import 'package:anymex/screens/profile/profile_page.dart';
+import 'package:anymex/screens/profile/favourites_transfer_page.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -627,8 +630,21 @@ class _SettingsServicesState extends State<SettingsServices> {
               title: 'AniList Account',
               assetPath: 'assets/images/anilist-icon.png',
               service: serviceHandler.anilistService,
+              serviceType: ServicesType.anilist,
               onRefresh: () => serviceHandler.anilistService.refresh(),
             )),
+        AnymeXSectionBuilder(
+          title: 'Favourites',
+          children: [
+            AnymeXTile(
+              icon: Icons.favorite_outline_rounded,
+              title: 'Import / export favourites',
+              subtitle:
+                  'Fetch favourites (anime, manga, characters, staff, studios) into a file, or add them to a profile',
+              onTap: () => navigate(() => const FavouritesTransferPage()),
+            ),
+          ],
+        ),
         _buildUnifiedCarouselsSection(serviceType: ServicesType.anilist),
         Obx(() {
           if (!anilistAuth.isLoggedIn.value) {
@@ -659,8 +675,13 @@ class _SettingsServicesState extends State<SettingsServices> {
               title: 'MyAnimeList Account',
               assetPath: 'assets/images/mal-icon.png',
               service: serviceHandler.malService,
+              serviceType: ServicesType.mal,
               onRefresh: _refreshingMal ? null : _refreshMalData,
             )),
+        _buildServiceConnectSection(
+          service: serviceHandler.malService,
+          serviceName: 'MyAnimeList',
+        ),
         AnymeXSectionBuilder(
           title: context.l10n.myAnimeListSettings,
           children: [
@@ -705,8 +726,13 @@ class _SettingsServicesState extends State<SettingsServices> {
               title: 'Simkl Account',
               assetPath: 'assets/images/simkl-icon.png',
               service: serviceHandler.simklService,
+              serviceType: ServicesType.simkl,
               onRefresh: () => serviceHandler.simklService.refresh(),
             )),
+        _buildServiceConnectSection(
+          service: serviceHandler.simklService,
+          serviceName: 'Simkl',
+        ),
         _buildUnifiedCarouselsSection(serviceType: ServicesType.simkl),
       ],
     );
@@ -722,17 +748,47 @@ class _SettingsServicesState extends State<SettingsServices> {
               assetPath: type.iconAsset ?? '',
               tintIcon: type.tintIcon,
               service: service,
+              serviceType: type,
               onRefresh: () => service.refresh(),
             )),
+        _buildServiceConnectSection(
+          service: service,
+          serviceName: type.displayName,
+        ),
         _buildUnifiedCarouselsSection(serviceType: type),
       ],
     );
+  }
+
+  /// Mirrors the AniList tab: when a service is not connected, show a
+  /// "Connect <Service>…" tile that starts the service login flow.
+  Widget _buildServiceConnectSection({
+    required OnlineService service,
+    required String serviceName,
+  }) {
+    return Obx(() {
+      if (service.isLoggedIn.value) {
+        return const SizedBox.shrink();
+      }
+      return AnymeXSectionBuilder(
+        title: '$serviceName Account Settings',
+        children: [
+          AnymeXTile(
+            icon: Icons.login_rounded,
+            title: 'Connect $serviceName to configure API settings',
+            subtitle: 'Service-specific settings appear here when signed in',
+            onTap: () => service.login(context),
+          ),
+        ],
+      );
+    });
   }
 
   Widget _buildAccountBanner({
     required String title,
     required String assetPath,
     required OnlineService service,
+    ServicesType? serviceType,
     bool tintIcon = true,
     VoidCallback? onRefresh,
   }) {
@@ -807,7 +863,11 @@ class _SettingsServicesState extends State<SettingsServices> {
                   ),
                 ),
           onTap: loggedIn
-              ? onRefresh
+              ? (serviceType == null || serviceType == ServicesType.anilist
+                  ? () {
+                      navigate(() => const ProfilePage());
+                    }
+                  : null)
               : () async {
                   await service.login(context);
                   await _autoSyncLinkedAccounts();

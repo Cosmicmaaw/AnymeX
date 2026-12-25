@@ -165,7 +165,13 @@ class _ExtensionListTileWidgetState extends State<ExtensionListTileWidget> {
     }
 
     if (!uninstalled) return;
-    await _refreshAfterChange();
+    try {
+      await sourceController.initExtensions();
+    } catch (_) {}
+    widget.onUpdate?.call();
+    if (mounted) {
+      successSnackBar(context.l10n.deleted(_sourceName));
+    }
   }
 
   /// A refresh failure must not be reported as a failed install/uninstall:

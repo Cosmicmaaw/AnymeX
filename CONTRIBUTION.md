@@ -33,7 +33,22 @@ If a task, feature or fix listed here already exists upstream, mark it as alread
 ## progress 
 add the current working task here 
 **Rule: only move a task from here (progress) to Finished when the user explicitly tells you to make it finished.** Implementation being done, tests passing, or a build succeeding is NOT enough by itself — leave the task in progress until the user says it is finished.
-(none right now — all previous tasks were moved to Finished at the user's explicit request.)
+
+- per-service profile pages: own profile page (`lib/screens/profile/profile_page.dart`) is now service-aware (Activity/Social tabs only for AniList); `UserProfilePage` (`lib/screens/profile/user_profile_page.dart`) accepts an optional `service` param and infers the service when the id matches the active service's own profile.
+- profile page stat details: overview stat rows (Episodes Watched, Minutes Watched, Chapters Read, Volumes Read) and score cards (Anime Score, Manga Score) now render only the ones the current service's profile provides.
+
+## Dropped — already upstream / do NOT PR
+
+Checked against `origin/main` on 2026-12-24 and confirmed with code:
+
+- **Tracking in details page using the chosen service (Kitsu, MAL, Simkl, etc.) — DROPPED, DO NOT RE-OPEN, DO NOT COMMIT, DO NOT PR.**
+  - Upstream `ServiceHandler.onlineService` already switches on `serviceType.value` and returns the selected service. Upstream `updateListEntry` and `deleteListEntry` already call `serviceHandler.onlineService`, so they already respect the chosen service.
+  - An explicit switch on `serviceType.value` in `media_details_controller.dart` does the same thing (and `extensions`/`offline` still fall back to AniList). It is a duplicate with zero behavior change, and it caused Dart compile errors.
+  - The local edit to `media_details_controller.dart` was reverted. Do not re-add it. If tracking really goes to the wrong service, find the real cause (for example `serviceType.value` not updated on login/selection) before writing code.
+
+## Local-only changes — do NOT commit, do NOT include in any PR
+
+- `android/gradle.properties`: `-Djava.net.preferIPv4Stack=true` in `org.gradle.jvmargs`. This is a workaround for this machine's unreachable IPv6. Java downloads time out here without it. It is not a fix for other users.
 
 ## Finished
 (here add the folder included for reach of the finished tasks)

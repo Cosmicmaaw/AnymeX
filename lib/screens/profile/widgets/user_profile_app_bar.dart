@@ -2,6 +2,7 @@ import 'package:anymex/l10n/l10n_extension.dart';
 import 'dart:io';
 import 'package:anymex/models/Anilist/anilist_profile.dart';
 import 'package:anymex/screens/profile/widgets/profile_common.dart';
+import 'package:anymex/screens/profile/favourites_transfer_page.dart';
 import 'package:anymex/widgets/common/marquee_text.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_fullscreen_image_viewer.dart';
 import 'package:flutter/material.dart';
@@ -185,6 +186,17 @@ class _UserProfileAppBarState extends State<UserProfileAppBar> {
                           onTap: () {
                             Navigator.pop(ctx);
                             launchUrlString('https://anilist.co/user/$name');
+                          },
+                        ),
+                        buildProfileSheetOption(
+                          ctx,
+                          icon: Icons.import_export_rounded,
+                          label: 'Export favourites to file',
+                          onTap: () {
+                            Navigator.pop(ctx);
+                            navigate(() => FavouritesTransferPage(
+                                  initialUsername: name,
+                                ));
                           },
                         ),
                         buildProfileSheetOption(
