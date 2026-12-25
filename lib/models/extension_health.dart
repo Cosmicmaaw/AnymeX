@@ -2,7 +2,7 @@
 ///
 /// A record is created when an extension fails a test (or is marked broken
 /// manually) and is dropped again when it passes a re-test, plays/loads content
-/// successfully, gets updated to a new version or expires.
+/// successfully or gets updated to a new version.
 class ExtensionHealthRecord {
   final String extensionKey;
   final String name;
@@ -56,13 +56,6 @@ class ExtensionHealthRecord {
       manual: manual ?? this.manual,
       reason: reason ?? this.reason,
     );
-  }
-
-  /// A warning older than [expiryDays] is no longer shown. Zero or a negative
-  /// value means "never expire".
-  bool isExpired({required DateTime now, required int expiryDays}) {
-    if (expiryDays <= 0) return false;
-    return now.difference(failedAt).inDays >= expiryDays;
   }
 
   /// An extension update makes old failures obsolete.

@@ -44,7 +44,6 @@ enum General {
   malHomeTagLists,
   showExtensionRepoBadge,
   showExtensionWarningBadges,
-  extensionWarningExpiryDays,
   extensionHealthRecords,
   incognitoMode,
   dontShowDonationDialog,

@@ -150,7 +150,6 @@ class Settings extends GetxController {
   final Rx<Map<String, bool>> malHomeTagLists = Rx<Map<String, bool>>({});
   RxBool showExtensionRepoBadge = false.obs;
   RxBool showExtensionWarningBadges = true.obs;
-  RxInt extensionWarningExpiryDays = 21.obs;
   Rxn<DisplayMode> preferredDisplayMode = Rxn<DisplayMode>();
   Rxn<DisplayMode> activeDisplayMode = Rxn<DisplayMode>();
   RxList<DisplayMode> supportedModes = <DisplayMode>[].obs;
@@ -248,8 +247,6 @@ class Settings extends GetxController {
         General.showExtensionRepoBadge.get<bool>(false);
     showExtensionWarningBadges.value =
         General.showExtensionWarningBadges.get<bool>(true);
-    extensionWarningExpiryDays.value =
-        General.extensionWarningExpiryDays.get<int>(21);
     customLogDirectory.value = General.customLogDirectory.get<String>("");
 
     downloadPath.value = DownloadKeys.downloadPath.get<String>("");
@@ -480,11 +477,6 @@ class Settings extends GetxController {
   void saveShowExtensionWarningBadges(bool value) {
     showExtensionWarningBadges.value = value;
     General.showExtensionWarningBadges.set(value);
-  }
-
-  void saveExtensionWarningExpiryDays(int value) {
-    extensionWarningExpiryDays.value = value;
-    General.extensionWarningExpiryDays.set(value);
   }
 
   void saveHideWatchedContinueWatching(bool value) {

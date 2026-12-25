@@ -20,8 +20,6 @@ class ExtensionHealthController extends GetxController {
 
   bool get enabled => _settings?.showExtensionWarningBadges.value ?? true;
 
-  int get expiryDays => _settings?.extensionWarningExpiryDays.value ?? 21;
-
   @override
   void onInit() {
     super.onInit();
@@ -32,12 +30,10 @@ class ExtensionHealthController extends GetxController {
     try {
       final raw =
           General.extensionHealthRecords.get<Map<String, dynamic>>({});
-      final now = DateTime.now();
       final loaded = <String, ExtensionHealthRecord>{};
       for (final entry in raw.entries) {
         final record = ExtensionHealthRecord.fromJson(entry.key, entry.value);
         if (record == null) continue;
-        if (record.isExpired(now: now, expiryDays: expiryDays)) continue;
         loaded[entry.key] = record;
       }
       records.assignAll(loaded);
@@ -74,9 +70,6 @@ class ExtensionHealthController extends GetxController {
     final record = records[keyFor(source)];
     if (record == null) return null;
     if (record.isStaleForVersion(source.version)) return null;
-    if (record.isExpired(now: DateTime.now(), expiryDays: expiryDays)) {
-      return null;
-    }
     return record;
   }
 
